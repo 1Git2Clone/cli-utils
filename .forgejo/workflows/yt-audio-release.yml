@@ -74,8 +74,14 @@ jobs:
             echo "release $tag already exists"
             exit 0
           fi
-          curl -s --fail-with-body -H "$auth" "$api/tags/$tag" |
-            nix shell nixpkgs#jq -c jq --arg name "${tag/-v/ v}" \
-              '{tag_name: .name, name: $name, body: .message}' |
+          # The notes come from the checked-out tag: fetching it from the API
+          # inside the job fed jq something that was not JSON (0.1.2, 0.1.3).
+          if [ "$(git cat-file -t "$tag")" != tag ]; then
+            echo "$tag is not an annotated tag, so it has no release notes"
+            exit 1
+          fi
+          nix shell nixpkgs#jq -c jq -n --arg tag "$tag" --arg name "${tag/-v/ v}" \
+            --arg body "$(git tag -l --format='%(contents:body)' "$tag")" \
+            '{tag_name: $tag, name: $name, body: $body}' |
             curl -s --fail-with-body -X POST -H "$auth" -H "Content-Type: application/json" \
               --data @- "$api/releases"
