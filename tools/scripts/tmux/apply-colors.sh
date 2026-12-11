@@ -15,7 +15,7 @@ formats=(window-status-format window-status-current-format)
 declare -A before
 for o in "${formats[@]}"; do before[$o]=$(tmux show -gv "$o"); done
 
-tmux set-option -g status-style "fg=$ON_SURFACE,bg=$BACKGROUND,overline"
+tmux set-option -g status-style "fg=$ON_SURFACE,bg=$BACKGROUND"
 tmux set-option -g status-left "#[fg=$ON_PRIMARY,bg=$PRIMARY,bold]  #S #[fg=$PRIMARY,bg=$BACKGROUND,nobold]"
 tmux set-window-option -g window-status-format "#[fg=$SUBTEXT0,bg=$BACKGROUND] #I  #W "
 tmux set-window-option -g window-status-current-format "#[fg=$PRIMARY,bg=$BACKGROUND] #[fg=$ON_PRIMARY,bg=$PRIMARY,bold] #I  #W #[fg=$PRIMARY,bg=$BACKGROUND,nobold] "
