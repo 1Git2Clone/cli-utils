@@ -15,14 +15,14 @@ formats=(window-status-format window-status-current-format)
 declare -A before
 for o in "${formats[@]}"; do before[$o]=$(tmux show -gv "$o"); done
 
-tmux set-option -g status-style "fg=$ON_SURFACE,bg=$BACKGROUND"
-tmux set-option -g status-left "#[fg=$ON_PRIMARY,bg=$PRIMARY,bold]  #S #[fg=$PRIMARY,bg=$BACKGROUND,nobold]"
-tmux set-window-option -g window-status-format "#[fg=$SUBTEXT0,bg=$BACKGROUND] #I  #W "
-tmux set-window-option -g window-status-current-format "#[fg=$PRIMARY,bg=$BACKGROUND] #[fg=$ON_PRIMARY,bg=$PRIMARY,bold] #I  #W #[fg=$PRIMARY,bg=$BACKGROUND,nobold] "
+tmux set-option -g status-style "fg=$ON_SURFACE,bg=default"
+tmux set-option -g status-left "#[fg=$ON_PRIMARY,bg=$PRIMARY,bold]  #S #[fg=$PRIMARY,bg=default,nobold]"
+tmux set-window-option -g window-status-format "#[fg=$SUBTEXT0,bg=default] #I  #W "
+tmux set-window-option -g window-status-current-format "#[fg=$PRIMARY,bg=default] #[fg=$ON_PRIMARY,bg=$PRIMARY,bold] #I  #W #[fg=$PRIMARY,bg=default,nobold] "
 # continuum drives its autosave off a #(...) it prepends to status-right, so
 # overwriting the option blind would stop the saves without saying anything.
 autosave=$(tmux show -gv status-right | grep -o '#([^)]*continuum_save\.sh)' || true)
-tmux set-option -g status-right "$autosave#[fg=$PRIMARY,bg=$BACKGROUND]#[fg=$ON_PRIMARY,bg=$PRIMARY]  %H:%M  %d • %b • %y "
+tmux set-option -g status-right "$autosave#[fg=$PRIMARY,bg=default]#[fg=$ON_PRIMARY,bg=$PRIMARY]  %H:%M  %d • %b • %y "
 tmux set-option -g pane-border-style "fg=$OUTLINE"
 tmux set-option -g pane-active-border-style "fg=$PRIMARY"
 # For popups opened without their own -S, like workmux's dashboard.
