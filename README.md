@@ -27,6 +27,13 @@ home.packages = [ inputs.cli-utils.packages.${pkgs.system}.default ];
 installs all of them. Individual tools stay available as
 `packages.<system>.<tool>`.
 
+`lib.scriptFiles` is the scripts alone as plain source files, by directory and
+then by the name their package installs them as
+(`lib.scriptFiles.tmux."tmux-popup-newwin.sh"`). Nothing in it is built, so
+its dependencies are whatever the system's `PATH` has: it is for a consumer
+like `dotfiles-term` that copies the scripts to machines without Nix. The
+`names` check keeps it naming each script the way its package does.
+
 ## Develop
 
 ```console
@@ -50,7 +57,7 @@ a bash script there; `tests.nix` runs every one.
 ## Layout
 
 ```text
-flake.nix            # packages.<system>.<tool>, devShells, checks
+flake.nix            # packages.<system>.<tool>, lib.scriptFiles, devShells, checks
 tools/
   ls-posts/          # one directory per tool, with its own build files
   scripts/           # grouped by responsibility, one default.nix for all

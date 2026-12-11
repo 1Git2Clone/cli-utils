@@ -152,6 +152,10 @@
     {
       packages = forAll (system: packagesFor nixpkgs.legacyPackages.${system});
 
+      # The scripts as plain files, by category and installed name; see
+      # tools/scripts/files.nix. Not per-system: nothing in it is built.
+      lib.scriptFiles = import ./tools/scripts/files.nix;
+
       checks = forAll (system: {
         pre-commit-check = git-hooks.lib.${system}.run {
           src = ./.;
@@ -176,6 +180,20 @@
         };
 
         package = self.packages.${system}.default;
+
+        # lib.scriptFiles names each script the way its package does, so a
+        # consumer of the plain files keeps every call site working.
+        names =
+          let
+            pkgs = nixpkgs.legacyPackages.${system};
+            inherit (pkgs) lib;
+            files = lib.concatMap lib.attrNames (lib.attrValues self.lib.scriptFiles);
+            packaged = lib.attrNames (import ./tools/scripts { inherit pkgs; });
+            missing = lib.subtractLists packaged files ++ lib.subtractLists files packaged;
+          in
+          assert lib.assertMsg (missing == [ ])
+            "lib.scriptFiles and tools/scripts/default.nix disagree on: ${toString missing}";
+          pkgs.emptyFile;
 
         tmux = import ./tools/scripts/tmux/tests.nix {
           pkgs = nixpkgs.legacyPackages.${system};
