@@ -23,6 +23,7 @@ pkgs.runCommand "tmux-tests"
         "tmux-resurrect-save-claude.sh"
         "tmux-resurrect-resume-claude.sh"
         "tmux-resurrect-drop-sidebars.sh"
+        "tmux-layout-after-sidebar-remove.py"
       ];
     # Its scripts call each other through #!/usr/bin/env, which the sandbox
     # lacks; a host has it, so only this copy needs the shebangs patched.

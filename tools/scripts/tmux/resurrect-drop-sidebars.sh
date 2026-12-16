@@ -18,7 +18,10 @@ awk -F'\t' '$1 == "pane" && $10 == "workmux" { print "pane-" $2 ":" $3 "." $6 }'
     tmux list-panes -a -F '#{window_id} #{pane_id} #{window_panes} #{pane_start_command}' |
       awk -v t="$tag'" '$3 > 1 && index($0, t) { print $1, $2 }' |
       while read -r win pane; do
-        layout=$(tmux-layout-after-sidebar-remove.py "$win" "$pane" 2>/dev/null || true)
+        # workmux's own sidebar in the window keeps its width.
+        live=$(tmux list-panes -t "$win" -F '#{pane_id} #{pane_current_command}' | awk '$2 == "workmux" { print $1 }')
+        # shellcheck disable=SC2086 # one word per pane id
+        layout=$(tmux-layout-after-sidebar-remove.py "$win" "$pane" $live 2>/dev/null || true)
         tmux kill-pane -t "$pane" 2>/dev/null || true
         [ -z "$layout" ] || tmux select-layout -t "$win" "$layout" 2>/dev/null || true
       done

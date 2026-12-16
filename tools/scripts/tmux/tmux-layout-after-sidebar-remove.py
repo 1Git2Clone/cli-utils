@@ -16,24 +16,27 @@ parsed or the pane isn't found in it, so callers can fall back to doing
 nothing rather than fail.
 """
 
+import json
 import subprocess
 import sys
 
 
 class Leaf:
-    __slots__ = ("w", "h", "x", "y", "pane_id")
+    __slots__ = ("w", "h", "x", "y", "pane_id", "src")
 
-    def __init__(self, w, h, x, y, pane_id):
+    def __init__(self, w, h, x, y, pane_id, src=None):
         self.w, self.h, self.x, self.y, self.pane_id = w, h, x, y, pane_id
+        self.src = src  # the JSON layout's node, whose other keys are kept
 
 
 class Split:
-    __slots__ = ("w", "h", "x", "y", "horizontal", "children")
+    __slots__ = ("w", "h", "x", "y", "horizontal", "children", "src")
 
-    def __init__(self, w, h, x, y, horizontal, children):
+    def __init__(self, w, h, x, y, horizontal, children, src=None):
         self.w, self.h, self.x, self.y = w, h, x, y
         self.horizontal = horizontal  # True: {}, side by side. False: [], stacked.
         self.children = children
+        self.src = src
 
 
 class Parser:
@@ -93,7 +96,25 @@ class Parser:
         return children
 
 
+def from_json(d):
+    rect = d["w"], d["h"], d["x"], d["y"]
+    if d["t"] == "p":
+        return Leaf(*rect, int(d["I"].lstrip("%")), d)
+    return Split(*rect, d["t"] == "h", [from_json(c) for c in d["c"]], d)
+
+
+def to_json(node):
+    d = node.src
+    d.update(w=node.w, h=node.h, x=node.x, y=node.y)
+    if isinstance(node, Split):
+        d["c"] = [to_json(c) for c in node.children]
+    return d
+
+
 def parse_layout(layout):
+    # tmux 3.8 reports {"V":2,"L":{...}}; select-layout takes it back.
+    if layout.startswith("{"):
+        return from_json(json.loads(layout)["L"])
     # "CCCC,body" -- a 4-char hex checksum, then the comma this skips.
     if len(layout) < 6 or layout[4] != ",":
         return None
@@ -155,7 +176,7 @@ def proportional_lengths(old_lengths, available):
     return result
 
 
-def scale_axis(node, horizontal, new_len, new_pos):
+def scale_axis(node, horizontal, new_len, new_pos, keep=frozenset()):
     if horizontal:
         node.w, node.x = new_len, new_pos
     else:
@@ -167,16 +188,23 @@ def scale_axis(node, horizontal, new_len, new_pos):
     if node.horizontal == horizontal:
         # Same axis as this split: redistribute proportionally, in order.
         seps = len(node.children) - 1
+        # Panes in `keep` (workmux's live sidebar) hold their length.
+        fixed = [isinstance(c, Leaf) and c.pane_id in keep for c in node.children]
+        if all(fixed):
+            fixed = [False] * len(fixed)
         old_lengths = [extent(c, horizontal) for c in node.children]
-        new_lengths = proportional_lengths(old_lengths, max(0, new_len - seps))
+        free = [n for n, f in zip(old_lengths, fixed) if not f]
+        available = max(0, new_len - seps - sum(n for n, f in zip(old_lengths, fixed) if f))
+        scaled = iter(proportional_lengths(free, available))
+        new_lengths = [n if f else next(scaled) for n, f in zip(old_lengths, fixed)]
         pos = new_pos
         for child, child_len in zip(node.children, new_lengths):
-            scale_axis(child, horizontal, child_len, pos)
+            scale_axis(child, horizontal, child_len, pos, keep)
             pos += child_len + 1
     else:
         # Cross axis: every child spans the same new length/position.
         for child in node.children:
-            scale_axis(child, horizontal, new_len, new_pos)
+            scale_axis(child, horizontal, new_len, new_pos, keep)
 
 
 def serialize_node(node):
@@ -196,16 +224,18 @@ def layout_checksum(body):
 
 
 def serialize_layout(root):
+    if root.src is not None:
+        return json.dumps({"V": 2, "L": to_json(root)}, separators=(",", ":"))
     body = serialize_node(root)
     return f"{layout_checksum(body):04x},{body}"
 
 
 def main():
-    if len(sys.argv) != 3:
-        print(f"usage: {sys.argv[0]} <window_id> <pane_id>", file=sys.stderr)
+    if len(sys.argv) < 3:
+        print(f"usage: {sys.argv[0]} <window_id> <pane_id> [keep_pane_id...]", file=sys.stderr)
         return 1
-    window_id, pane_arg = sys.argv[1], sys.argv[2]
-    pane_id = int(pane_arg[1:] if pane_arg.startswith("%") else pane_arg)
+    window_id = sys.argv[1]
+    pane_id, *keep = (int(a.lstrip("%")) for a in sys.argv[2:])
 
     layout_str = subprocess.run(
         ["tmux", "display-message", "-t", window_id, "-p", "#{window_layout}"],
@@ -226,7 +256,7 @@ def main():
     if content is None:
         return 0
 
-    scale_axis(content, axis, extent(root, axis), root.x if axis else root.y)
+    scale_axis(content, axis, extent(root, axis), root.x if axis else root.y, frozenset(keep))
     print(serialize_layout(content))
     return 0
 

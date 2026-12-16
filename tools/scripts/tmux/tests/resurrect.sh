@@ -111,6 +111,15 @@ T run-shell "$RESURRECT/scripts/restore.sh"
 
 expect plain:0 'bash C B A' 'panes moved after start reopen their own conversation'
 expect sidebar:0 'E D' 'sidebar ghost dropped, claude panes behind it unaffected'
+# The ghost's width is shared by E and D (49 each before), not all handed to
+# its neighbour E, as a bare kill-pane does (150 and 49).
+widths=$(T list-panes -t sidebar:0 -F '#{pane_width}' | xargs)
+if [ "$widths" = "100 99" ] || [ "$widths" = "99 100" ]; then
+  echo "ok   sidebar ghost's width shared"
+else
+  echo "FAIL sidebar ghost's width shared: widths are '$widths', want '100 99'" >&2
+  failed=1
+fi
 expect misc:0 'PICKER G2' 'untagged pane gets the picker, retagged pane the newer conversation'
 
 exit "$failed"
