@@ -4,7 +4,8 @@
 # Running the script with no autoclicker active starts one; running it again
 # stops the active one. Bind it to a single key to get a press-to-toggle clicker.
 #
-# Usage: autoclicker.sh [-i interval_ms] [-b left|right|middle] [-c count]
+# Usage: autoclicker.sh [-d delay_ms] [-i interval_ms] [-b left|right|middle] [-c count]
+#   -d  wait before the first click, to let go of the hotkey (default: 1000)
 #   -i  delay between clicks in milliseconds (default: 100)
 #   -b  mouse button to click (default: left)
 #   -c  number of clicks then auto-stop (default: 0 = unlimited)
@@ -32,12 +33,14 @@ if [ -f "$pid_file" ]; then
 fi
 
 # --- Parse options. ---
+delay_ms=1000
 interval_ms=100
 button="left"
 count=0
 
-while getopts ":i:b:c:h" opt; do
+while getopts ":d:i:b:c:h" opt; do
   case "$opt" in
+    d) delay_ms="$OPTARG" ;;
     i) interval_ms="$OPTARG" ;;
     b) button="$OPTARG" ;;
     c) count="$OPTARG" ;;
@@ -63,8 +66,8 @@ case "$button" in
     ;;
 esac
 
-if ! [[ "$interval_ms" =~ ^[0-9]+$ ]] || ! [[ "$count" =~ ^[0-9]+$ ]]; then
-  notify "❌ Interval and count must be whole numbers"
+if ! [[ "$delay_ms" =~ ^[0-9]+$ ]] || ! [[ "$interval_ms" =~ ^[0-9]+$ ]] || ! [[ "$count" =~ ^[0-9]+$ ]]; then
+  notify "❌ Delay, interval and count must be whole numbers"
   exit 1
 fi
 
@@ -90,12 +93,16 @@ fi
 
 # --- Run the click loop detached so the toggle "off" call can find and kill it. ---
 sleep_s="$(awk "BEGIN { printf \"%.3f\", $interval_ms / 1000 }")"
+delay_s="$(awk "BEGIN { printf \"%.3f\", $delay_ms / 1000 }")"
 # Use double quotes around the body so the variables passed in via
 # positional args expand. SC2016 was a false positive (single quotes
 # here are intentional: the body needs to be re-evaluated by the
 # child bash, not the parent).
 setsid bash -c "
   click_code=\"\$1\"; sleep_s=\"\$2\"; count=\"\$3\"
+  # A click while the hotkey's modifier is still held is a different bind
+  # (Super + click drags the window), so wait for the key to be let go.
+  sleep \"\$4\"
   n=0
   while :; do
     ydotool click \"\$click_code\" || exit 1
@@ -104,7 +111,7 @@ setsid bash -c "
     sleep \"\$sleep_s\"
   done
   rm -f '$pid_file'
-" _ "$click_code" "$sleep_s" "$count" &
+" _ "$click_code" "$sleep_s" "$count" "$delay_s" &
 
 echo "$!" > "$pid_file"
 
