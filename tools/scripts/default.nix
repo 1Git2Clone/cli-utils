@@ -109,12 +109,6 @@ let
     "underscore-all-files-in-current-directory.sh" =
       script "files/underscore-all-files-in-current-directory.sh"
         [ ];
-    "usb-device-connect.sh" = script "desktop/usb-device-connect.sh" [
-      libnotify
-      zenity
-      util-linux # flock
-      gawk
-    ];
     "wayvnc-ghost-monitor.sh" = script "desktop/wayvnc-ghost-monitor.sh" [
       wayvnc
       procps # pkill
