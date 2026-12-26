@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # @resurrect-hook-post-save-all. Claude's SessionStart hook (claude-tag-pane.sh)
 # tags its pane with the conversation it holds (@claude-session, a pane option,
 # so it follows the pane wherever it moves). Record each tag under the pane's

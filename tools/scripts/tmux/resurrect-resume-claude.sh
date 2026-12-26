@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # resurrect's restore command for claude panes: reopen the conversation this
 # pane held at the last save (resurrect-save-claude.sh), or the picker if it
 # held none. --continue is no substitute: it takes the directory's newest

@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # fzf body for the sessions popup (bind s): switch to a session, most recently
 # active first. Once you type, a "+ new session: <query>" row
 # is added as the last option and Enter on it creates the session. `--list Q`

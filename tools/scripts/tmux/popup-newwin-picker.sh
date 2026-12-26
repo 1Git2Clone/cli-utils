@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # fzf body for the "new window" popup (bind c). Colours are re-read from
 # the live Caelestia scheme on every launch.
 CC=caelestia-color.sh

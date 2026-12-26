@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 performance="performance"
 balanced="balanced"
 powersave="power-saver"

@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # Launcher for bind M-m. $1 is the invoking window's id, passed in from
 # tmux.conf via #{window_id}: inside the popup there is no "current window".
 win="$1"

@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # Screenshot focused monitor with notification, copy to clipboard, and open option
 
 SCREENSHOTS_DIR="$HOME/Pictures"

@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # Pushes the live Caelestia colours (from colors.sh) into tmux as real
 # set-option calls with already-resolved hex — not tmux's own #(...),
 # which validates status-style/pane-border-style eagerly at set-time and

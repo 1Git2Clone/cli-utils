@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # fzf body for the session/window switcher popup (bind f). Colours are
 # re-read from the live Caelestia scheme on every launch.
 CC=caelestia-color.sh

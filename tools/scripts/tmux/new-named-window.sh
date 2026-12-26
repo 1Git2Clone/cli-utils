@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 dir="${1-}"
 [ -z "$dir" ] && exit 0
 name="$(basename "$dir")"

@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # Launcher for bind M. $1 is the invoking pane's id, passed in from
 # tmux.conf via #{pane_id}: inside the popup there is no "current pane".
 pane="$1"

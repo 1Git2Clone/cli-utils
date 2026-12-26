@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 
 LANGUAGES=("eng" "fra" "deu" "spa" "rus" "jpn" "kor" "bul")
 DEFAULT_LANG="eng"

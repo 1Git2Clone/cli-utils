@@ -195,6 +195,22 @@
             "lib.scriptFiles and tools/scripts/default.nix disagree on: ${toString missing}";
           pkgs.emptyFile;
 
+        # lib.scriptFiles is linked into homes unpatched, and NixOS has only
+        # /bin/sh and /usr/bin/env: any other interpreter path fails with "bad
+        # interpreter" (tmux's run-shell shows it as "returned 126").
+        shebangs =
+          let
+            pkgs = nixpkgs.legacyPackages.${system};
+            inherit (pkgs) lib;
+            files = lib.concatMap lib.attrValues (lib.attrValues self.lib.scriptFiles);
+            firstLine = f: lib.head (lib.splitString "\n" (builtins.readFile f));
+            ok = f: builtins.match "#!(/usr/bin/env [^ ]+|/bin/sh)( .*)?" (firstLine f) != null;
+            bad = lib.filter (f: !ok f) files;
+          in
+          assert lib.assertMsg (bad == [ ])
+            "use #!/usr/bin/env <interpreter> or #!/bin/sh in: ${toString (map baseNameOf bad)}";
+          pkgs.emptyFile;
+
         tmux = import ./tools/scripts/tmux/tests.nix {
           pkgs = nixpkgs.legacyPackages.${system};
           tools = self.packages.${system};

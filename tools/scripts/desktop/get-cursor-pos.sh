@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 
 cursor_pos=$(hyprctl cursorpos)
 wl-copy "$cursor_pos"

@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # fzf body for the move-pane popup (bind M): pick a window by name and move
 # pane $1 into it. Colours are re-read from the live Caelestia scheme.
 CC=caelestia-color.sh

@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 
 color_shift.py ./config/starship.toml ./config/starship.toml "$1"
 color_shift.py ./config/HyprV/kitty/mocha.conf ./config/HyprV/kitty/mocha.conf "$1"

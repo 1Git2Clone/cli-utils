@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # Body of the pins popup. $1 is "pin" (bind \) or "unpin" (bind BSpace), $2 the
 # pane you came from (its session, window name and pane index are what gets
 # pinned). Shows the ten slots (1-9, then 0); one digit keypress picks the

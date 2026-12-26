@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # Launcher for bind f. $1 is the invoking pane's current path, passed in
 # from tmux.conf via #{pane_current_path}.
 dir="$1"

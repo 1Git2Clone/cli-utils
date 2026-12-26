@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # @resurrect-hook-post-restore-all. resurrect saves workmux's sidebar pane
 # like any other and restores it as an empty shell, while workmux's own tmux
 # hooks open a fresh sidebar in every restored window: one ghost pane per

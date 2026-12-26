@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 
 # Array of game-related executables
 GAME_EXECUTABLES=("BH3.exe" "ZFGameBrowser.exe")

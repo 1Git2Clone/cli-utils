@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 
 # CREDITS TO: https://github.com/avagordon01/cursor-converter/blob/master/convert.sh
 

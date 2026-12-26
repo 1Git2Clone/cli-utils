@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 
 entry=$(cliphist list | wofi --dmenu --prompt "Pick an entry to remove")
 if [[ -n "$entry" ]]; then

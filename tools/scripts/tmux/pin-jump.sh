@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # Alt+1..9,0 (root-table binds): jump to the pin in slot $1. A pin is a line
 # "<slot> <session><TAB><window name><TAB><pane index>" in the pins file;
 # popup-pins-picker.sh edits it. A pin with no window or pane (the older

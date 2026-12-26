@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # Interactive screenshot selection with hyprshot
 
 SCREENSHOTS_DIR="$HOME/Pictures"

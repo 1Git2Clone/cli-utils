@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # Launcher for bind c: computes the popup border colour synchronously
 # (tmux's own #() is async and would resolve empty on a fresh command),
 # then opens the popup.

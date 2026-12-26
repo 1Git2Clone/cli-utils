@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 ###############################################################################
 # A script to remove some cache, unused packages and duplicated files inside  #
 #                          your home directory.                               #

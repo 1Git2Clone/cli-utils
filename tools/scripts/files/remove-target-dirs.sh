@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 
 # This script recursively removes all 'target' directories
 # from the current working directory.

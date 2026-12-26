@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 
 for filename in *; do
   if [[ -f "$filename" ]]; then

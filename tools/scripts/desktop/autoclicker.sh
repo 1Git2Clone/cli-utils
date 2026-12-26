@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # Toggle an autoclicker driven by ydotool.
 #
 # Running the script with no autoclicker active starts one; running it again

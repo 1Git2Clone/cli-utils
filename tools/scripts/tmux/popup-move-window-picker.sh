@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # fzf body for the move-window popup (bind M-m): move window $1 to another
 # session. The current session is never a candidate -- not as a "new"
 # session (its name already exists), not relabelled "existing" either:
